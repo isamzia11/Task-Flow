@@ -2,14 +2,20 @@ name: Release to Azure
 on:
   push:
     tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: Existing Docker Hub tag to redeploy
+        required: true
 permissions:
   contents: read
 concurrency: azure-production
 env:
   IMAGE: ${{ vars.DOCKERHUB_USERNAME }}/taskflow
-  TAG: ${{ github.ref_name }}
+  TAG: ${{ inputs.image_tag || github.ref_name }}
 jobs:
   publish:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -30,6 +36,8 @@ jobs:
           tags: ${{ env.IMAGE }}:${{ env.TAG }}
   deploy:
     needs: publish
+    # A manual run skips publish, so check for that instead of requiring it.
+    if: always() && (needs.publish.result == 'success' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     environment: production
     permissions:

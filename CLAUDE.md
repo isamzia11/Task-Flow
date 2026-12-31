@@ -6,7 +6,9 @@ Cloud Computing course group project by Isam Zia and Hooria Khan. Plan dated 31 
 
 - Work on one phase at a time, in order. Stop at the end of each phase so we can review.
 - Follow the branch names and commit messages in this plan. Never commit directly to `main` after the first commit.
-- Commit only the work of the person using this session. Never set another author or commit as the other partner.
+- Isam and Hooria share one laptop, each with their own folder and Git identity. At the start of every session, run `git config user.name` and ask who is working now. If the two do not match, stop and say so.
+- Do only the current person's tasks from this plan. Never change the Git identity, or commit one person's work under the other's name.
+- When both worked on a change together, commit from the folder of whoever is typing and add a `Co-authored-by` line for the other.
 - Never write passwords, tokens, keys or `.env` files into the repository. Use placeholders and environment variables.
 - Run `ruff check .` and `pytest` before every commit.
 - Ask before running any command that creates, changes or deletes Azure resources.
@@ -95,10 +97,36 @@ Nothing goes straight to `main` after the first commit: every change is an issue
 4. Push, then open a pull request containing `Closes #4` so the issue closes on merge.
 5. The other person leaves at least one real comment, then approves. Use a merge commit, not squash, so every commit stays visible.
 
-Both of you should run `git config user.email` and use an address linked to your own GitHub account. Otherwise your commits will not count as your contributions.
+Use an email linked to your own GitHub account in the setup below. Otherwise your commits will not count as your contributions.
+
+### Sharing one laptop
+
+Both partners work on Isam's laptop. Each has a separate folder, so commits never land under the wrong name.
+
+Isam creates `Task-Flow` in Phase 1. Hooria then clones into her own folder:
+
+```bash
+# Isam, inside Task-Flow
+git config user.name "Isam Zia"
+git config user.email "ISAM_GITHUB_EMAIL"
+git remote set-url origin https://isamzia11@github.com/isamzia11/Task-Flow.git
+
+# Hooria, from the parent folder
+git clone https://HooriaKhankhattak@github.com/isamzia11/Task-Flow.git taskflow-hooria
+cd taskflow-hooria
+git config user.name "Hooria Khan"
+git config user.email "hooriakhankhattak0@gmail.com"
+```
+
+1. Do not use `--global` for these settings, because it would apply one name to both folders.
+2. The username in the address makes Git ask for and save each person's sign-in separately.
+3. Keep two browser profiles, one per GitHub account. Each person opens, reviews and approves pull requests from their own profile.
+4. Take turns: whoever owns the task sits at the keyboard, in their own folder.
+5. Before pushing, run `git log -1 --format='%an <%ae>'` and check that the name is right.
+6. For work done together, end the commit message with a blank line, then `Co-authored-by: NAME <EMAIL>` for the other person.
 
 ```text
-taskflow/
+Task-Flow/
   app/                    Flask app: accounts, tasks, dashboard, templates
   tests/                  pytest tests, one file per module
   scripts/verify.sh       checks that the expected version is live
@@ -116,8 +144,8 @@ Work through these ten phases in order. Each one ends with a merged pull request
 
 ### Phase 1: Repository and board (both)
 
-1. Isam creates a public repository `taskflow` on GitHub, then runs `git init` locally, adds the skeleton and pushes `main`.
-2. Isam adds Hooria as a collaborator. Hooria runs `git clone`.
+1. Isam creates a public repository `Task-Flow` on GitHub, then runs `git init` in `Task-Flow`, sets his identity, adds the skeleton and pushes `main`.
+2. Isam adds Hooria as a collaborator. Hooria accepts the invitation in her own browser profile, then clones into `taskflow-hooria` (see Sharing one laptop).
 3. Protect `main`: require a pull request and one approval.
 4. Create the Projects board and one issue per phase, assigned to its owner.
 
@@ -168,17 +196,19 @@ Screenshots: conflict message, markers in the editor, `git log --oneline --graph
 1. Add the `Dockerfile` and a `.dockerignore` that excludes `.git`, `.venv`, `.env` and `*.db`.
 2. Build, run, read the logs, then stop and remove the container.
 3. Create a public Docker Hub repository `taskflow` and an access token with read and write scope.
-4. Push version `0.1.0`. Hooria pulls and runs it on her machine, which covers “another environment”.
+4. Push version `0.1.0`. Hooria opens a GitHub Codespace from her account, then pulls and runs it there. This covers “another environment” without a second laptop.
 
 ```bash
-docker build --build-arg APP_VERSION=0.1.0 -t DOCKERHUB_USER/taskflow:0.1.0 .
-docker run -d --name taskflow -p 8000:8000 -e SECRET_KEY=local-only DOCKERHUB_USER/taskflow:0.1.0
+docker build --platform linux/amd64 --build-arg APP_VERSION=0.1.0 -t DOCKERHUB_USER/taskflow:0.1.0 .
+docker run -d --platform linux/amd64 --name taskflow -p 8000:8000 -e SECRET_KEY=local-only DOCKERHUB_USER/taskflow:0.1.0
 docker logs taskflow
 curl http://localhost:8000/health
 docker stop taskflow && docker rm taskflow
 docker login -u DOCKERHUB_USER
 docker push DOCKERHUB_USER/taskflow:0.1.0
 ```
+
+Keep `--platform linux/amd64`: Isam's Mac has an ARM chip, so Docker would otherwise build an ARM image, which the App Service plan used here cannot run. The Jenkins build uses the same flag.
 
 ```text
 build: add Dockerfile and dockerignore           (Isam, build/docker)
@@ -219,12 +249,12 @@ az role assignment create --assignee-object-id $PRINCIPAL \
 az identity federated-credential create -g $RG --identity-name id-github \
   -n github-production --issuer https://token.actions.githubusercontent.com \
   --audiences api://AzureADTokenExchange \
-  --subject "repo:OWNER@OWNER_ID/taskflow@REPO_ID:environment:production"
+  --subject "repo:OWNER@OWNER_ID/Task-Flow@REPO_ID:environment:production"
 ```
 
-**Most likely failure:** older tutorials use `repo:OWNER/taskflow:...`. Repositories created after 15 July 2026 [include numeric IDs in the subject](https://docs.github.com/en/actions/reference/security/oidc), so the old form will be rejected. Open `https://api.github.com/repos/OWNER/taskflow` and copy `owner.id` and `id`. Upper and lower case must match exactly.
+**Most likely failure:** older tutorials use `repo:OWNER/Task-Flow:...`. Repositories created after 15 July 2026 [include numeric IDs in the subject](https://docs.github.com/en/actions/reference/security/oidc), so the old form will be rejected. Open `https://api.github.com/repos/OWNER/Task-Flow` and copy `owner.id` and `id`. Upper and lower case must match exactly.
 
-Last, create the Jenkins sign-in. Give the output straight to Isam in private and never screenshot it:
+Last, create the Jenkins sign-in. Enter the output straight into Jenkins in Phase 7. Until then keep it in a password manager, and never screenshot it:
 
 ```bash
 az ad sp create-for-rbac -n sp-taskflow-jenkins \
@@ -522,7 +552,7 @@ pipeline {
       post { always { junit 'reports/junit.xml' } }
     }
     stage('Docker build') {
-      steps { sh 'docker build --build-arg APP_VERSION=$TAG -t $IMAGE:$TAG .' }
+      steps { sh 'docker build --platform linux/amd64 --build-arg APP_VERSION=$TAG -t $IMAGE:$TAG .' }
     }
     stage('Publish image') {
       steps {

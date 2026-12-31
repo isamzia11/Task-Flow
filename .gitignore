@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+reports/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Local data
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+instance/
+
+# Azure CLI session files and Jenkins output
+.azure/
+host.txt
+
+# macOS and editors
+.DS_Store
+.vscode/
+.idea/

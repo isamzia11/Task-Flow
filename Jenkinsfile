@@ -8,6 +8,9 @@ pipeline {
   triggers { githubPush() }
   environment {
     IMAGE = 'isamzia11/taskflow'
+    RG    = 'rg-taskflow'
+    APP   = 'taskflow-isam-hooria'
+    AZURE_CONFIG_DIR = "${WORKSPACE}/.azure"
   }
   stages {
     stage('Checkout') {
@@ -41,6 +44,25 @@ pipeline {
         }
       }
     }
+    stage('Deploy to Azure') {
+      steps {
+        withCredentials([
+            usernamePassword(credentialsId: 'azure-sp',
+              usernameVariable: 'AZ_ID', passwordVariable: 'AZ_SECRET'),
+            string(credentialsId: 'azure-tenant-id', variable: 'AZ_TENANT')]) {
+          sh '''
+            az login --service-principal -u "$AZ_ID" -p "$AZ_SECRET" -t "$AZ_TENANT" --output none
+            az webapp config container set -g "$RG" -n "$APP" \
+              --container-image-name "docker.io/$IMAGE:$TAG" --output none
+            az webapp restart -g "$RG" -n "$APP"
+            az webapp show -g "$RG" -n "$APP" --query defaultHostName -o tsv > host.txt
+          '''
+        }
+      }
+    }
+    stage('Verify') {
+      steps { sh 'bash scripts/verify.sh "https://$(cat host.txt)" "$TAG"' }
+    }
   }
-  post { always { sh 'docker logout || true' } }
+  post { always { sh 'docker logout || true; az logout || true; rm -rf .azure' } }
 }

@@ -19,3 +19,13 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
       - run: pytest
+  docker-build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --build-arg APP_VERSION=ci -t taskflow:ci .
+      - run: docker run -d --name taskflow -p 8000:8000 -e SECRET_KEY=ci-only taskflow:ci
+      - run: WAIT=2 bash scripts/verify.sh http://localhost:8000 ci
+      - if: always()
+        run: docker logs taskflow

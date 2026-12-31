@@ -3,4 +3,11 @@
 {% block content %}
 <h1>Dashboard</h1>
 <p>You are logged in as {{ g.user["username"] }}.</p>
+<dl class="counts">
+  <div><dt>Open</dt><dd>{{ counts["open"] }}</dd></div>
+  <div><dt>Overdue</dt><dd>{{ counts["overdue"] }}</dd></div>
+  <div><dt>Done</dt><dd>{{ counts["done"] }}</dd></div>
+</dl>
+<p>Overdue tasks are not included in the open count.</p>
+<p><a href="{{ url_for('tasks.index') }}">View tasks</a></p>
 {% endblock %}

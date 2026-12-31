@@ -1,6 +1,6 @@
 # TaskFlow
 
-Know what's due and what's done.
+Plan your work, meet your deadlines and see what is overdue at a glance.
 
 TaskFlow is a Cloud Computing course group project by Isam Zia and Hooria Khan. The app is deliberately small, because the project is mainly about how it is tested, packaged and deployed.
 

@@ -1,6 +1,6 @@
 # TaskFlow
 
-A simple way to keep track of your tasks and deadlines.
+Know what's due and what's done.
 
 TaskFlow is a Cloud Computing course group project by Isam Zia and Hooria Khan. The app is deliberately small, because the project is mainly about how it is tested, packaged and deployed.
 

@@ -4,7 +4,7 @@ Plan your work, meet your deadlines and see what is overdue at a glance.
 
 TaskFlow is a Cloud Computing course group project by Isam Zia and Hooria Khan. The app is deliberately small, because the project is mainly about how it is tested, packaged and deployed.
 
-> **Status:** the app works locally and in Docker. The pipelines and the Azure site are not built yet, so everything under "Planned deployment" is still to come.
+> **Status:** the app is live at <https://taskflow-isam-hooria.azurewebsites.net>. The pipelines are not built yet, so new versions are deployed by hand for now.
 
 ## Features
 
@@ -91,9 +91,11 @@ ruff check .
 pytest
 ```
 
-## Planned deployment
+## Deployment
 
-The app will run as a Docker container on Azure App Service, with images stored on Docker Hub.
+The app runs as a Docker container on Azure App Service, with images stored on Docker Hub. See [Azure setup](docs/azure-setup.md) for the commands and the reasons behind them.
+
+Planned pipelines:
 
 - **Jenkins** will deploy every merge to `main`.
 - **GitHub Actions** will test every push and pull request, and deploy every version tag.

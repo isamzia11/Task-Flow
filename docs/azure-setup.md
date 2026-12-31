@@ -105,3 +105,34 @@ az group delete -n $RG
 ```
 
 The Jenkins sign-in is stored outside the resource group, so delete it separately in Microsoft Entra ID.
+
+## Why these settings
+
+| Setting | Why it is needed |
+| --- | --- |
+| `WEBSITES_PORT` | The app listens on port 8000, but Azure assumes port 80. |
+| `WEBSITES_ENABLE_APP_SERVICE_STORAGE` | Keeps files in `/home` when the container restarts or is replaced. |
+| `DATABASE_PATH` | Puts the SQLite database in `/home`, so accounts and tasks are kept. |
+| `SECRET_KEY` | Signs login sessions. The app does not start without it. |
+
+We checked the storage by adding a task, restarting the site and finding the task still there.
+
+HTTPS only is also turned on, so passwords are never sent over plain HTTP.
+
+## Why App Service
+
+| Option | Why we did or did not choose it |
+| --- | --- |
+| **App Service (chosen)** | Runs our Docker image and gives us a public HTTPS address, logs and monitoring, with no server to maintain. |
+| Virtual machine | We would have to install Docker, set up HTTPS and apply security updates ourselves. |
+| Kubernetes (AKS) | Made for running many containers. It is too complex for one small app. |
+
+We use the B1 plan with one copy of the app, because SQLite is a single file and can lock up when several processes write to it at once. A larger app would need a separate database, such as Azure Database for PostgreSQL.
+
+## Why Malaysia West
+
+UAE North is closer to us and is on our allowed list, but our limit there for B1 plans is 0, so Azure refused to create the plan. Malaysia West was the next region we tried, and it worked.
+
+## Who can deploy
+
+GitHub Actions and Jenkins each have their own sign-in. Both get only the Website Contributor role, and only on this website, so neither can change anything else in the subscription.

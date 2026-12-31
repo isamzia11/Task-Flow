@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Tasks{% endblock %}
+{% block content %}
+<h1>Tasks</h1>
+<p><a href="{{ url_for('tasks.create') }}">New task</a></p>
+{% if tasks %}
+<table>
+  <thead>
+    <tr><th>Title</th><th>Due date</th><th>Priority</th><th>Status</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for task in tasks %}
+    <tr>
+      <td>{{ task.title }}</td>
+      <td>{{ task.due_date or "None" }}</td>
+      <td>{{ task.priority|capitalize }}</td>
+      <td>
+        {%- if task.completed %}Done
+        {%- elif task.due_date and task.due_date < today %}Overdue
+        {%- else %}Open
+        {%- endif -%}
+      </td>
+      <td class="actions">
+        <a href="{{ url_for('tasks.edit', task_id=task.id) }}">Edit</a>
+        {% if not task.completed %}
+        <form method="post" action="{{ url_for('tasks.complete', task_id=task.id) }}">
+          <button>Complete</button>
+        </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('tasks.delete', task_id=task.id) }}"
+              onsubmit="return confirm('Delete this task?')">
+          <button>Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>You have no tasks yet.</p>
+{% endif %}
+{% endblock %}

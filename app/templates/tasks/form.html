@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<h1>{{ heading }}</h1>
+{% if errors %}
+<ul role="alert">
+  {% for error in errors %}
+  <li>{{ error }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+<form class="stacked" method="post">
+  <label for="title">Title</label>
+  <input id="title" name="title" value="{{ task.title }}" maxlength="200" required>
+  <label for="due_date">Due date (optional)</label>
+  <input id="due_date" name="due_date" type="date" value="{{ task.due_date or '' }}">
+  <label for="priority">Priority</label>
+  <select id="priority" name="priority">
+    {% for priority in priorities %}
+    <option value="{{ priority }}"{% if priority == task.priority %} selected{% endif %}>{{ priority|capitalize }}</option>
+    {% endfor %}
+  </select>
+  <button>Save</button>
+  <a href="{{ url_for('tasks.index') }}">Cancel</a>
+</form>
+{% endblock %}

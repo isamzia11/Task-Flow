@@ -6,6 +6,9 @@ pipeline {
     timeout(time: 30, unit: 'MINUTES')
   }
   triggers { githubPush() }
+  environment {
+    IMAGE = 'isamzia11/taskflow'
+  }
   stages {
     stage('Checkout') {
       steps {
@@ -26,5 +29,18 @@ pipeline {
       steps { sh '.venv/bin/pytest --junitxml=reports/junit.xml' }
       post { always { junit 'reports/junit.xml' } }
     }
+    stage('Docker build') {
+      steps { sh 'docker build --platform linux/amd64 --build-arg APP_VERSION=$TAG -t $IMAGE:$TAG .' }
+    }
+    stage('Publish image') {
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'dockerhub',
+            usernameVariable: 'DH_USER', passwordVariable: 'DH_TOKEN')]) {
+          sh 'echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin'
+          sh 'docker push $IMAGE:$TAG'
+        }
+      }
+    }
   }
+  post { always { sh 'docker logout || true' } }
 }

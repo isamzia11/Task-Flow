@@ -4,9 +4,9 @@ Plan your work, meet your deadlines and see what is overdue at a glance.
 
 TaskFlow is a Cloud Computing course group project by Isam Zia and Hooria Khan. The app is deliberately small, because the project is mainly about how it is tested, packaged and deployed.
 
-> **Status:** project setup. The app and its pipelines are not built yet, so everything under "Planned features" and "Planned deployment" is still to come.
+> **Status:** the app works locally and in Docker. The pipelines and the Azure site are not built yet, so everything under "Planned deployment" is still to come.
 
-## Planned features
+## Features
 
 - **Accounts:** register, log in and log out, with passwords stored as hashes.
 - **Tasks:** create, edit, delete and complete tasks, each with a title, due date and priority. Users see only their own tasks.
@@ -42,7 +42,45 @@ cp .env.example .env
 
 `.env` is ignored by Git. Never commit real values.
 
-Instructions for running the app will be added once it is built.
+Start the app, then open <http://localhost:8000>:
+
+```bash
+flask --app app run --port 8000
+```
+
+## Run with Docker
+
+You need Docker, but not Python. Build the image, giving it a version:
+
+```bash
+docker build --platform linux/amd64 --build-arg APP_VERSION=local -t taskflow:local .
+```
+
+`--platform linux/amd64` matches Azure. Without it, a Mac with an Apple chip builds an ARM image, which our Azure plan cannot run.
+
+Start a container, then open <http://localhost:8000>:
+
+```bash
+docker run -d --platform linux/amd64 --name taskflow -p 8000:8000 \
+  -e SECRET_KEY="$(openssl rand -hex 32)" \
+  -v taskflow-data:/app/instance \
+  taskflow:local
+```
+
+The `taskflow-data` volume keeps the database when the container is removed. A new `SECRET_KEY` logs everyone out.
+
+Check that the expected version is running, and read the logs:
+
+```bash
+WAIT=2 bash scripts/verify.sh http://localhost:8000 local
+docker logs taskflow
+```
+
+Stop and remove the container:
+
+```bash
+docker stop taskflow && docker rm taskflow
+```
 
 ## Checks
 
@@ -52,8 +90,6 @@ Run both before every commit:
 ruff check .
 pytest
 ```
-
-Until the first tests are added, pytest reports "no tests ran" and exits with code 5.
 
 ## Planned deployment
 

@@ -1,0 +1,21 @@
+# Never send these to Docker: history, local environments, secrets and data
+.git
+.venv
+.env
+.env.*
+*.db
+*.db-*
+instance
+
+# Not needed inside the image
+.github
+.pytest_cache
+.ruff_cache
+**/__pycache__
+**/.DS_Store
+docs
+jenkins
+reports
+scripts
+tests
+*.md

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from flask import Flask
 
-from . import auth, dashboard, db, health
+from . import auth, dashboard, db, health, tasks
 
 
 def create_app(test_config=None):
@@ -27,4 +27,5 @@ def create_app(test_config=None):
     app.register_blueprint(health.bp)
     app.register_blueprint(auth.bp)
     app.register_blueprint(dashboard.bp)
+    app.register_blueprint(tasks.bp)
     return app

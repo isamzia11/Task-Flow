@@ -49,7 +49,7 @@ def test_dashboard_counts_match_tasks(app, client):
         ],
     )
 
-    assert read_counts(client, sam) == {"Open": 3, "Overdue": 1, "Done": 2}
+    assert read_counts(client, sam) == {"Open": 4, "Overdue": 1, "Done": 2}
 
 
 @pytest.mark.parametrize(

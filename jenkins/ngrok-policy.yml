@@ -1,0 +1,9 @@
+# Lets GitHub reach only the Jenkins webhook, so the sign-in page stays private.
+# Run: ngrok http 8080 --traffic-policy-file jenkins/ngrok-policy.yml
+on_http_request:
+  - expressions:
+      - "req.url.path != '/github-webhook/'"
+    actions:
+      - type: deny
+        config:
+          status_code: 404

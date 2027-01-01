@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Log in{% endblock %}
 {% block content %}
-<h1>Log in</h1>
+<h1>Welcome to TaskFlow</h1>
 <form class="stacked" method="post">
   <label for="username">Username</label>
   <input id="username" name="username" value="{{ request.form.get('username', '') }}" autocomplete="username" required>

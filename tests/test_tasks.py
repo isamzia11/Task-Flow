@@ -122,6 +122,43 @@ def test_only_unfinished_past_tasks_are_overdue(client, sam):
     assert "Overdue" not in client.get("/tasks").text
 
 
+@pytest.fixture
+def one_task_per_priority(client, sam):
+    for priority in ("low", "medium", "high"):
+        client.post("/tasks/new", data={"title": f"A {priority} task", "priority": priority})
+
+
+@pytest.mark.parametrize("priority", ["low", "medium", "high"])
+def test_filter_shows_only_the_chosen_priority(client, one_task_per_priority, priority):
+    page = client.get("/tasks", query_string={"priority": priority}).text
+
+    shown = [p for p in ("low", "medium", "high") if f"A {p} task" in page]
+    assert shown == [priority]
+    assert f'<option value="{priority}" selected>' in page
+
+
+@pytest.mark.parametrize("query", ["", "?priority=", "?priority=urgent"])
+def test_all_tasks_are_shown_without_a_valid_filter(client, one_task_per_priority, query):
+    response = client.get(f"/tasks{query}")
+
+    assert response.status_code == 200
+    for priority in ("low", "medium", "high"):
+        assert f"A {priority} task" in response.text
+
+
+def test_filter_with_no_matches_says_so(client, task):
+    page = client.get("/tasks?priority=low").text
+
+    assert "You have no low priority tasks." in page
+    assert "Write report" not in page
+
+
+def test_filter_hides_another_users_tasks(app, client, task):
+    log_in(client, add_user(app, "alex"))
+
+    assert "Write report" not in client.get("/tasks?priority=high").text
+
+
 def test_cannot_see_or_change_another_users_task(app, client, task):
     log_in(client, add_user(app, "alex"))
     url = f"/tasks/{task['id']}"

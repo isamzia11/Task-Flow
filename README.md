@@ -93,7 +93,7 @@ pytest
 
 ## Deployment
 
-The app runs as a Docker container on Azure App Service, with images stored on Docker Hub. See [Azure setup](docs/azure-setup.md) for the commands and the reasons behind them.
+The app runs as a Docker container on Azure App Service, with images stored on Docker Hub. See [Azure setup](docs/azure-setup.md) for the commands and the reasons behind them. See [Monitoring](docs/monitoring.md) for the logs, charts, alert and common errors.
 
 Planned pipelines:
 

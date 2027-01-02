@@ -3,6 +3,16 @@
 {% block content %}
 <h1>Tasks</h1>
 <p><a href="{{ url_for('tasks.create') }}">New task</a></p>
+<form class="filter" method="get" action="{{ url_for('tasks.index') }}">
+  <label for="priority">Priority</label>
+  <select id="priority" name="priority">
+    <option value="">All</option>
+    {% for priority in priorities %}
+    <option value="{{ priority }}"{% if priority == selected %} selected{% endif %}>{{ priority|capitalize }}</option>
+    {% endfor %}
+  </select>
+  <button>Filter</button>
+</form>
 {% if tasks %}
 <table>
   <thead>
@@ -36,6 +46,8 @@
     {% endfor %}
   </tbody>
 </table>
+{% elif selected %}
+<p>You have no {{ selected }} priority tasks.</p>
 {% else %}
 <p>You have no tasks yet.</p>
 {% endif %}

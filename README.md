@@ -9,7 +9,7 @@ TaskFlow is a Cloud Computing course group project by Isam Zia and Hooria Khan. 
 ## Features
 
 - **Accounts:** register, log in and log out, with passwords stored as hashes.
-- **Tasks:** create, edit, delete and complete tasks, each with a title, due date and priority. Users see only their own tasks.
+- **Tasks:** create, edit, delete and complete tasks, each with a title, due date and priority. The list can be filtered by priority. Users see only their own tasks.
 - **Dashboard:** counts of open, done and overdue tasks.
 - **Health check:** `/health` returns the app's status and running version.
 

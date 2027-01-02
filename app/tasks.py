@@ -66,17 +66,24 @@ def render_form(heading, task, errors=()):
 @bp.get("")
 @login_required
 def index():
+    query = "SELECT * FROM tasks WHERE user_id = ?"
+    params = [g.user["id"]]
+    # An unknown priority in the address shows every task.
+    selected = request.args.get("priority", "")
+    if selected in PRIORITIES:
+        query += " AND priority = ?"
+        params.append(selected)
+    else:
+        selected = ""
     # Open tasks first, then by due date, with undated tasks last.
-    tasks = (
-        get_db()
-        .execute(
-            "SELECT * FROM tasks WHERE user_id = ?"
-            " ORDER BY completed, due_date IS NULL, due_date, id",
-            (g.user["id"],),
-        )
-        .fetchall()
+    query += " ORDER BY completed, due_date IS NULL, due_date, id"
+    return render_template(
+        "tasks/index.html",
+        tasks=get_db().execute(query, params).fetchall(),
+        today=date.today().isoformat(),
+        priorities=PRIORITIES,
+        selected=selected,
     )
-    return render_template("tasks/index.html", tasks=tasks, today=date.today().isoformat())
 
 
 @bp.route("/new", methods=("GET", "POST"))

@@ -13,6 +13,7 @@ button { color: #fff; background: #0b5cad; border-color: #0b5cad; cursor: pointe
 .stacked button { margin-top: 8px; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 8px; text-align: left; border-bottom: 1px solid #cbd2d9; overflow-wrap: anywhere; }
+.filter { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .counts div { padding: 16px; background: #fff; border: 1px solid #cbd2d9; border-radius: 6px; }
